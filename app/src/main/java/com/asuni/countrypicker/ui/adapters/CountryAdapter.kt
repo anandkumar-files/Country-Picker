@@ -1,10 +1,12 @@
-package com.asuni.countrypicker
+package com.asuni.countrypicker.ui.adapters
 
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.asuni.countrypicker.ui.models.Country
+import com.asuni.countrypicker.R
 
 class CountryAdapter(
     private var countryList: List<Country>,

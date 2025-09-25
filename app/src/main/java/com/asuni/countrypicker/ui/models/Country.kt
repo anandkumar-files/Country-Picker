@@ -1,4 +1,5 @@
-package com.asuni.countrypicker
+package com.asuni.countrypicker.ui.models
+
 data class Country(
     val country: String,
     val iso2: String,
