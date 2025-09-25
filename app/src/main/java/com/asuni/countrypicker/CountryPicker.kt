@@ -1,4 +1,4 @@
-package com.acviss.app.utilities.countryCodeutils
+package com.asuni.countrypicker
 
 import android.content.Context
 import android.text.Editable
@@ -10,7 +10,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.asuni.countrypicker.R
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.imageview.ShapeableImageView
 

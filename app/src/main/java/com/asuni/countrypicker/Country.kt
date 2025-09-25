@@ -1,6 +1,4 @@
-package com.acviss.app.utilities.countryCodeutils
-
-
+package com.asuni.countrypicker
 data class Country(
     val country: String,
     val iso2: String,
