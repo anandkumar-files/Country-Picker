@@ -2,14 +2,17 @@ package com.asuni.countrypicker.ui.views
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Matrix
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.asuni.countrypicker.ui.models.Country
@@ -26,14 +29,14 @@ class CountryPicker @JvmOverloads constructor(
 
     private lateinit var selectedCountry: Country
     private val textView = TextView(context)
-    private val imageView = ShapeableImageView(context)
+    private val flagImageView = ShapeableImageView(context)
+    private val arrowImageView = ShapeableImageView(context)
     private val countries: List<Country>
 
-    // Configurable attributes
     var showFlag: Boolean = true
         set(value) {
             field = value
-            imageView.visibility = if (value) VISIBLE else GONE
+            flagImageView.visibility = if (value) VISIBLE else GONE
         }
     var textColor: Int = Color.BLACK
         set(value) {
@@ -57,7 +60,7 @@ class CountryPicker @JvmOverloads constructor(
         val padding = (8 * resources.displayMetrics.density).toInt()
         setPadding(padding, padding, padding, padding)
 
-        // Read attributes from XML if any
+        // Read XML attributes if any
         attrs?.let {
             val typedArray = context.obtainStyledAttributes(it, R.styleable.CountryPicker)
             showFlag = typedArray.getBoolean(R.styleable.CountryPicker_showFlag, true)
@@ -66,16 +69,26 @@ class CountryPicker @JvmOverloads constructor(
             typedArray.recycle()
         }
 
-        val imageParams = LayoutParams(
-            LayoutParams.WRAP_CONTENT,
-            LayoutParams.WRAP_CONTENT
-        )
-        val margin = (5 * resources.displayMetrics.density).toInt() // 8dp
-        imageParams.setMargins(0, 0, margin, 0)
-        imageView.layoutParams = imageParams
+        // Flag layout params
+        val flagParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+        flagParams.setMargins(0, 0, (5 * resources.displayMetrics.density).toInt(), 0)
+        flagImageView.layoutParams = flagParams
+        addView(flagImageView)
 
-        addView(imageView)
+        // Text layout params
+        val textParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+        textParams.setMargins(0, 0, (5 * resources.displayMetrics.density).toInt(), 0)
+        textView.layoutParams = textParams
         addView(textView)
+
+        // Arrow layout params
+        arrowImageView.layoutParams = LayoutParams(
+            (20 * resources.displayMetrics.density).toInt(),
+            (20 * resources.displayMetrics.density).toInt()
+        )
+        arrowImageView.setImageResource(R.drawable.ic_arrow_drop_down) // add arrow drawable
+        tintArrow(color = textColor)
+        addView(arrowImageView)
 
         countries = loadCountriesFromJson()
 
@@ -89,8 +102,16 @@ class CountryPicker @JvmOverloads constructor(
         // Click listener
         this.isClickable = true
         this.isFocusable = true
+        setOnClickListener { showCountryDialog() }
         textView.setOnClickListener { showCountryDialog() }
-        imageView.setOnClickListener { showCountryDialog() }
+        flagImageView.setOnClickListener { showCountryDialog() }
+        arrowImageView.setOnClickListener { showCountryDialog() }
+    }
+
+    private fun tintArrow(color: Int) {
+        val drawable = DrawableCompat.wrap(arrowImageView.drawable)
+        DrawableCompat.setTint(drawable, color)
+        arrowImageView.setImageDrawable(drawable)
     }
 
     private fun loadCountriesFromJson(): List<Country> {
@@ -116,7 +137,6 @@ class CountryPicker @JvmOverloads constructor(
     private var countryDialog: BottomSheetDialog? = null
 
     private fun showCountryDialog() {
-        // If dialog is already showing, just return
         if (countryDialog?.isShowing == true) return
 
         val inflater = LayoutInflater.from(context)
@@ -132,9 +152,7 @@ class CountryPicker @JvmOverloads constructor(
             setContentView(view)
         }
 
-        btnBack.setOnClickListener {
-            countryDialog?.dismiss()
-        }
+        btnBack.setOnClickListener { countryDialog?.dismiss() }
 
         val adapter = CountryAdapter(countries) { country ->
             selectedCountry = country
@@ -161,7 +179,7 @@ class CountryPicker @JvmOverloads constructor(
 
     private fun updateView(country: Country) {
         if (showFlag) {
-            imageView.setImageDrawable(context.textToDrawable(country.flag, 35f))
+            flagImageView.setImageDrawable(context.textToDrawable(country.flag, 35f))
         }
         textView.text = "${country.dial_code}"
         textView.setTextColor(textColor)
